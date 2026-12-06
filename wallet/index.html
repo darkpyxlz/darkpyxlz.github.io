@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>darkpyxlz · coin wallet</title>
+<meta name="description" content="One coin balance for every darkpyxlz game: earned by learning in Scibook, spent in Meridian, Cytos, ChemCorp and Firmament.">
+<meta name="color-scheme" content="dark light">
+<script>
+  try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+  if (!document.documentElement.dataset.theme) document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+</script>
+<link rel="icon" href="../avatar.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap">
+<style>
+  /* Same look as the projects page: Nunito, the 333 hue greys, pink accent; the coin adds one gold. */
+  :root {
+    --h: 333;
+    --b1: hsl(var(--h) 10% 10%); --b2: hsl(var(--h) 10% 14%); --b3: hsl(var(--h) 10% 18%); --b4: hsl(var(--h) 10% 23%);
+    --c1: hsl(var(--h) 10% 92%); --c2: hsl(var(--h) 10% 72%); --c3: hsl(var(--h) 10% 55%);
+    --pink: #ff66ab; --lime: #b3ff66; --gold: #f2b632; --gold-ink: #f7cd6a;
+    --overlay: hsl(0 0% 100% / .08); --overlay-2: hsl(0 0% 100% / .16); --navbg: hsl(var(--h) 10% 12% / .92);
+    --radius: 10px; --shadow: 0 2px 10px hsl(0 0% 0% / .35);
+    color-scheme: dark;
+  }
+  :root[data-theme="light"] {
+    --b1: hsl(var(--h) 14% 95%); --b2: hsl(var(--h) 14% 90%); --b3: hsl(var(--h) 14% 99%); --b4: hsl(var(--h) 14% 89%);
+    --c1: hsl(var(--h) 14% 13%); --c2: hsl(var(--h) 10% 33%); --c3: hsl(var(--h) 8% 46%);
+    --pink: #e0407f; --gold-ink: #8a5b00;
+    --overlay: hsl(var(--h) 20% 20% / .07); --overlay-2: hsl(var(--h) 20% 20% / .14); --navbg: hsl(0 0% 100% / .9);
+    --shadow: 0 1px 3px hsl(var(--h) 20% 20% / .12), 0 4px 14px hsl(var(--h) 20% 20% / .08);
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; background: var(--b1); color: var(--c1); font: 16px/1.5 Nunito, system-ui, -apple-system, "Segoe UI", sans-serif; overflow-x: clip; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--pink); outline-offset: 2px; }
+  .nav { position: sticky; top: 0; z-index: 5; background: var(--navbg); backdrop-filter: blur(8px); border-bottom: 1px solid var(--b3); }
+  .nav-in { max-width: 1040px; margin: 0 auto; padding: 0 16px; height: 56px; display: flex; align-items: center; gap: 18px; }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 900; font-size: 1.1rem; }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; image-rendering: pixelated; box-shadow: 0 0 0 2px var(--pink); background: var(--b4); }
+  .nav a.back { margin-left: auto; font-weight: 800; color: var(--c2); text-decoration: none; }
+  .nav a.back:hover { color: var(--c1); }
+  main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 48px; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; }
+  .card { background: var(--b3); border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px; }
+  .balance { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: center; min-height: 230px; }
+  .balance::after { content: ""; position: absolute; right: -60px; bottom: -70px; width: 260px; height: 260px; border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #ffe08a, var(--gold) 45%, #b9801a 75%); opacity: .22; }
+  .eyebrow { font-weight: 800; font-size: .85rem; color: var(--c3); }
+  .big { display: flex; align-items: center; gap: 14px; margin: 6px 0 4px; font-weight: 900; font-size: clamp(2.6rem, 9vw, 4rem); line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .big svg { width: .82em; height: .82em; flex: none; }
+  .sub { color: var(--c2); font-weight: 700; }
+  .stats { display: flex; gap: 10px 28px; flex-wrap: wrap; margin-top: 16px; }
+  .stats div { display: flex; flex-direction: column; font-size: .8rem; font-weight: 700; color: var(--c3); }
+  .stats b { font-size: 1.25rem; font-weight: 900; color: var(--c1); font-variant-numeric: tabular-nums; }
+  .earn h2, .section h2 { margin: 0 0 6px; font-size: 1.25rem; font-weight: 900; }
+  .earn p { margin: 0 0 14px; color: var(--c2); }
+  .btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 18px; border-radius: 999px; font-weight: 800; text-decoration: none; background: var(--pink); color: #fff; }
+  :root[data-theme="dark"] .btn { color: #2a1e24; }
+  .btn:hover { filter: brightness(1.08); }
+  .section { margin-top: 28px; }
+  .section > p { margin: 0 0 12px; color: var(--c2); }
+  .apps { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 12px; }
+  .app { display: flex; flex-direction: column; gap: 2px; padding: 16px; border-radius: var(--radius); background: var(--b3); box-shadow: var(--shadow); text-decoration: none; transition: transform .15s; }
+  .app:hover { transform: translateY(-2px); }
+  .app b { font-size: 1.1rem; font-weight: 900; }
+  .app span { color: var(--c2); font-size: .9rem; }
+  .app small { margin-top: 8px; font-weight: 800; color: var(--gold-ink); font-variant-numeric: tabular-nums; }
+  .hist { list-style: none; margin: 0; padding: 0; background: var(--b3); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+  .hist li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 14px; padding: 11px 16px; border-top: 1px solid var(--b2); }
+  .hist li:first-child { border-top: 0; }
+  .hist .what { font-weight: 700; overflow-wrap: anywhere; }
+  .hist .meta { grid-column: 1; color: var(--c3); font-size: .82rem; font-weight: 700; }
+  .hist .amt { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-weight: 900; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .amt.earn { color: var(--lime); }
+  :root[data-theme="light"] .amt.earn { color: #3f8a12; }
+  .amt.spend { color: var(--c1); }
+  .empty { padding: 28px 16px; text-align: center; color: var(--c3); font-weight: 700; }
+  .warn { margin-top: 16px; padding: 12px 16px; border-radius: var(--radius); background: var(--overlay); color: var(--c2); font-weight: 700; }
+  footer { max-width: 1040px; margin: 0 auto; padding: 8px 16px 40px; color: var(--c3); font-size: .85rem; }
+  @media (max-width: 700px) { .hero { grid-template-columns: 1fr; } .balance { min-height: 0; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<nav class="nav"><div class="nav-in">
+  <a class="brand" href="../"><img class="avatar" src="../avatar.jpg" alt="" width="34" height="34">darkpyxlz</a>
+  <a class="back" href="../">All projects</a>
+</div></nav>
+
+<main>
+  <div class="hero">
+    <section class="card balance" aria-labelledby="bal-label">
+      <div class="eyebrow" id="bal-label">Your coins</div>
+      <div class="big"><span id="bigIcon"></span><span id="bal">0</span></div>
+      <div class="sub">One balance for every game on this site, kept in this browser.</div>
+      <div class="stats">
+        <div><b id="earned">0</b>earned in Scibook</div>
+        <div><b id="spent">0</b>spent in games</div>
+        <div><b id="count">0</b>transactions</div>
+      </div>
+    </section>
+    <section class="card earn">
+      <h2>Earn coins by learning</h2>
+      <p>Coins come from one place only: Scibook. Solve problems, finish quests and open mystery boxes there, and the coins land here straight away.</p>
+      <a class="btn" href="/physbook/">Open Scibook</a>
+    </section>
+  </div>
+  <p class="warn" id="noStore" hidden>This browser is blocking site storage, so coins cannot be kept between visits. Allow site data for darkpyxlz.github.io to use the wallet.</p>
+
+  <section class="section">
+    <h2>Spend them in the games</h2>
+    <p>Each game has a coin exchange that turns coins into something useful there.</p>
+    <div class="apps" id="apps"></div>
+  </section>
+
+  <section class="section">
+    <h2>History</h2>
+    <ul class="hist" id="hist"></ul>
+  </section>
+</main>
+<footer>Coins live in this browser only. To move them to another device, export your progress in Scibook (Profile, then Export) and import it there.</footer>
+
+<script src="coins.js" data-app="wallet"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const C = window.Coins;
+  const when = (t) => {
+    if (!t) return '';
+    const d = new Date(t), now = new Date();
+    const same = d.toDateString() === now.toDateString();
+    return same ? 'today ' + d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+                : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: d.getFullYear() === now.getFullYear() ? undefined : 'numeric' });
+  };
+  function render() {
+    const t = C.totals();
+    $('bal').textContent = C.format(t.balance);
+    $('earned').textContent = C.format(t.earned);
+    $('spent').textContent = C.format(t.spent);
+    const hist = C.history(60);
+    $('count').textContent = C.format(C.history().length);
+    const apps = $('apps');
+    apps.textContent = '';
+    C.apps.forEach((a) => {
+      const el = document.createElement('a');
+      el.className = 'app'; el.href = a.href;
+      const b = document.createElement('b'); b.textContent = a.name;
+      const s = document.createElement('span'); s.textContent = a.blurb;
+      const m = document.createElement('small'); m.textContent = (t.byApp[a.id] ? C.format(t.byApp[a.id]) + ' coins spent here' : 'Nothing spent here yet');
+      el.append(b, s, m);
+      apps.appendChild(el);
+    });
+    const ul = $('hist');
+    ul.textContent = '';
+    if (!hist.length) {
+      const li = document.createElement('li'); li.className = 'empty';
+      li.textContent = 'No coins yet. Solve a problem in Scibook to earn your first ones.';
+      ul.appendChild(li);
+      return;
+    }
+    hist.forEach((e) => {
+      const li = document.createElement('li');
+      const what = document.createElement('div'); what.className = 'what';
+      what.textContent = e.label || (e.type === 'earn' ? 'Earned' : 'Spent');
+      const meta = document.createElement('div'); meta.className = 'meta';
+      meta.textContent = (e.appName || 'Unknown app') + ' · ' + when(e.at);
+      const amt = document.createElement('div');
+      const plus = e.type === 'earn' || e.type === 'refund';
+      amt.className = 'amt ' + (plus ? 'earn' : 'spend');
+      amt.textContent = (plus ? '+' : '−') + C.format(e.amount);
+      li.append(what, meta, amt);
+      ul.appendChild(li);
+    });
+  }
+  if (!C) {
+    $('hist').innerHTML = '<li class="empty">The wallet script did not load. Reload the page.</li>';
+  } else {
+    $('bigIcon').innerHTML = C.icon(64);
+    $('noStore').hidden = C.persistent;
+    render();
+    C.on(render);
+  }
+}
+</script>
+</body>
+</html>

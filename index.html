@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>darkpyxlz · projects</title>
-<meta name="description" content="Every darkpyxlz project in one place: Firmament, ChemCorp, Cytos, Scibook, the SYPT B8 simulator Aimtrain and Too Many Upgrades.">
+<meta name="description" content="Every darkpyxlz project in one place: Meridian, Firmament, ChemCorp, Cytos, Scibook, the SYPT B8 simulator, Aimtrain and Too Many Upgrades.">
 <meta name="color-scheme" content="dark light">
 <script>
   try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
@@ -84,6 +84,7 @@
   .nav-links a { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; padding: 17px 0 15px; border-bottom: 2px solid transparent; }
   .nav-links a:hover { color: var(--c1); }
   .nav-links a.on { color: var(--c1); border-color: var(--pink); }
+  .coin-n { padding: 1px 8px; border-radius: 999px; background: hsl(40 88% 57% / .18); color: var(--c1); font-size: .85rem; font-variant-numeric: tabular-nums; }
 
   .theme { margin-left: auto; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; border: 0; cursor: pointer;
            background: var(--overlay); color: var(--c2); }
@@ -216,6 +217,9 @@
     <div class="nav-links">
       <a class="on" href="/">projects</a>
       <a href="#about">about</a>
+      <a href="/wallet/" title="Your coins: earned in Scibook, spent in the games">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f2b632" stroke="#b9801a" stroke-width="2"/><circle cx="12" cy="12" r="5.6" fill="none" stroke="#fff3c4" stroke-width="1.6"/></svg>
+        <span class="lbl-long">coins</span><span class="coin-n" id="coinN" hidden></span></a>
       <a href="https://www.youtube.com/@darkpyxlz">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9L15.5 12z"/></svg>
         <span class="lbl-long">youtube</span></a>
@@ -288,12 +292,17 @@
   <ul class="wrap">
     <li><a href="/SAO/">Firmament</a></li><li><a href="/chemcorp/">ChemCorp</a></li><li><a href="/biohub/">Cytos</a></li>
     <li><a href="/physbook/">Scibook</a></li><li><a href="/sypt/">SYPT B8 Cold drink</a></li><li><a href="/aimtrain/">Aimtrain</a></li>
-    <li><a href="/TooManyUpgrades/">Too Many Upgrades</a></li>
+    <li><a href="/TooManyUpgrades/">Too Many Upgrades</a></li><li><a href="/tcwremake/">Meridian</a></li>
+    <li><a href="/wallet/">Coin wallet</a></li>
   </ul>
 </noscript>
 
+<script src="/wallet/coins.js" data-app="hub"></script>
 <script>
 const PROJECTS = [
+  { id: 'meridian', title: 'Meridian', subtitle: 'lay square track tiles to join the world’s capitals', status: 'live', updated: '2026-12-05',
+    href: '/tcwremake/', repo: 'tcwremake', cta: 'Play', cover: 'url(covers/meridian.jpg)',
+    tags: ['game', 'strategy', 'trains', 'geography', 'maps', 'capitals'] },
   { id: 'sao', title: 'Firmament', subtitle: 'space corporation on the real night sky', status: 'live', updated: '2026-10-26',
     href: '/SAO/', repo: 'SAO', cta: 'Play',
     tags: ['game', 'strategy', 'space', 'astronomy', 'constellations', 'management', 'science'] },
@@ -525,6 +534,14 @@ const sp = (params.get('sort') || '').match(/^(title|updated|random)_(asc|desc)$
 setSort(sp ? sp[1] : 'updated', sp ? (sp[2] === 'asc' ? 1 : -1) : -1);
 render();
 if (location.hash === '#about') $('about').scrollIntoView();
+
+// live coin balance in the top bar: one wallet for every app on this site
+if (window.Coins) {
+  const coinN = $('coinN');
+  const paintCoins = b => { coinN.textContent = Coins.format(b); coinN.hidden = false; };
+  paintCoins(Coins.balance());
+  Coins.on(paintCoins);
+}
 </script>
 </body>
 </html>
